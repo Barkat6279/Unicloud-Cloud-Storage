@@ -1,0 +1,38 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Customer files and backups
+data/
+uploads/
+media/
+backups/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+
+# Logs and archives
+*.log
+*.zip
+
+# Operating system
+.DS_Store
+Thumbs.db
+# Generated visual review files
+docs/visual-review/
+docs/*.png

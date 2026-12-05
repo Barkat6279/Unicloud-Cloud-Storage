@@ -1,0 +1,7 @@
+# Reference design reconstruction
+
+Source: user-provided Unicloud screenshot, 1228 × 918, retained as design-reference.webp.
+
+Observed structure: light gray vertical labeled sidebar; small blue logo; active white navigation pill; top search input; settings, activity and user controls; welcome header; blue upload button and outlined new-folder action; blue/purple/magenta segmented storage bar; four preview tiles; compact table with selection, owner, upload/modified dates and file size; pinned folders and a sidebar storage widget.
+
+Implemented decisions: no browser chrome drawn inside the app; full viewport workspace; removed Local Drive, Locked Files and paid upgrade as they are not part of the required backend and would be misleading. Kept actual private data protected by the server. File previews show the real uploaded image or browser PDF viewer; type-specific fallback represents unsupported documents. No fixed fake invoices, user photos or quotas. Only the two roles exist. The original font and exact component source are unavailable; Segoe UI/Inter fallback and measured-by-eye proportions are used. Subtle 360 ms route entry animation, staggered previews, smooth usage bar, hover states, and reduced-motion support. The login illustration is an original local SVG with layered depth and gentle float; it is not a real-time 3D model. The main file management area is intentionally flat, not full of decorative 3D images.

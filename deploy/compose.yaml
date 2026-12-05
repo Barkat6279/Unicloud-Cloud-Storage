@@ -1,0 +1,81 @@
+services:
+  web:
+    build: ..
+    env_file: ../.env
+    environment:
+      UNICLOUD_ENV: production
+      BIND_HOST: 0.0.0.0
+    volumes: [data:/var/lib/unicloud]
+    networks: [private, conversion]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  maintenance:
+    build: ..
+    env_file: ../.env
+    command: [python, manage_backend.py, maintain, --interval, '300', --backup-dir, /backups]
+    volumes: [data:/var/lib/unicloud, backups:/backups]
+    networks: [private]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  scanner:
+    image: clamav/clamav:1.5
+    networks: [private]
+    volumes: [scanner_signatures:/var/lib/clamav]
+    mem_limit: 4g
+    restart: unless-stopped
+  office:
+    profiles: [office]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.office
+    environment:
+      OFFICE_WORKER_TOKEN: ${OFFICE_WORKER_TOKEN:-}
+    networks: [conversion]
+    read_only: true
+    tmpfs: [/tmp:rw,nosuid,nodev,size=192m,mode=1777]
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  proxy:
+    image: caddy:2
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set PUBLIC_HOST in .env}
+    ports: ['80:80', '443:443']
+    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', caddy_data:/data, caddy_config:/config]
+    networks:
+      private:
+        ipv4_address: 172.30.0.10
+    depends_on: [web]
+    restart: unless-stopped
+networks:
+  conversion:
+    internal: true
+  private:
+    ipam:
+      config: [{subnet: 172.30.0.0/24}]
+volumes:
+  data:
+  backups:
+  caddy_data:
+  caddy_config:
+  scanner_signatures:
